@@ -118,9 +118,21 @@ npm run lint       # eslint
 npm run typecheck  # tsc --noEmit
 ```
 
+## SEO
+
+- `sitemap.xml` and `robots.txt` are generated automatically
+  (`src/app/sitemap.ts`, `src/app/robots.ts`) with per-locale `hreflang`
+  alternates.
+- JSON-LD structured data: `Organization` on the home page and `LocalBusiness`
+  on each member profile, so members can surface as rich results on Google.
+- Open Graph / Twitter card metadata and canonical URLs are set in the root
+  layout. Set `NEXT_PUBLIC_SITE_URL` so these use your real domain.
+
 ## Roadmap
 
 - [x] Phase 1 — foundation: directory, profiles, categories, i18n, PWA
+- [x] Committee / office-bearer page (`/committee`)
+- [x] SEO: sitemap, robots, JSON-LD, Open Graph, canonical URLs
 - [ ] Phase 2 — custom in-app admin (login-gated) for non-technical editors
-- [ ] Phase 3 — committee/office-bearer pages, events, news
-- [ ] Phase 4 — analytics, sitemap, custom domain
+- [ ] Phase 3 — events & news / announcements
+- [ ] Phase 4 — analytics, custom domain

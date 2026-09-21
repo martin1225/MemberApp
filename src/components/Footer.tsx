@@ -23,6 +23,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-stone-600">
             <li><Link href="/" className="hover:text-brand-600">{t('nav.home')}</Link></li>
             <li><Link href="/members" className="hover:text-brand-600">{t('nav.members')}</Link></li>
+            <li><Link href="/committee" className="hover:text-brand-600">{t('nav.committee')}</Link></li>
             <li><Link href="/about" className="hover:text-brand-600">{t('nav.about')}</Link></li>
           </ul>
         </div>

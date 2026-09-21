@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/site';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import PWARegister from '@/components/PWARegister';
@@ -19,14 +20,33 @@ export async function generateMetadata({
   params: { locale: string };
 }): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'meta' });
+  const shortName = t('title').split('·')[0].trim();
   return {
+    metadataBase: new URL(SITE_URL),
     title: {
       default: t('title'),
-      template: `%s · ${t('title').split('·')[0].trim()}`,
+      template: `%s · ${shortName}`,
     },
     description: t('description'),
     manifest: '/manifest.json',
     applicationName: t('title'),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { zh: '/zh', en: '/en' },
+    },
+    openGraph: {
+      type: 'website',
+      siteName: shortName,
+      title: t('title'),
+      description: t('description'),
+      locale: locale === 'zh' ? 'zh_CN' : 'en_US',
+      images: ['/icons/icon-512.png'],
+    },
+    twitter: {
+      card: 'summary',
+      title: t('title'),
+      description: t('description'),
+    },
     appleWebApp: {
       capable: true,
       statusBarStyle: 'default',

@@ -2,8 +2,10 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import HomeHeroSearch from '@/components/HomeHeroSearch';
 import MemberCard from '@/components/MemberCard';
+import JsonLd from '@/components/JsonLd';
 import { getCategories, getFeaturedMembers, getMembers } from '@/lib/queries';
 import { localized, type Locale } from '@/types';
+import { ORG_NAME_EN, ORG_NAME_ZH, SITE_URL } from '@/lib/site';
 
 const FOUNDED_YEAR = 1949;
 
@@ -28,8 +30,19 @@ export default async function HomePage({
     { value: `${new Date().getFullYear() - FOUNDED_YEAR}`, label: t('statYears') },
   ];
 
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: loc === 'zh' ? ORG_NAME_ZH : ORG_NAME_EN,
+    alternateName: loc === 'zh' ? ORG_NAME_EN : ORG_NAME_ZH,
+    url: `${SITE_URL}/${loc}`,
+    logo: `${SITE_URL}/icons/icon-512.png`,
+    areaServed: 'Kelantan, Malaysia',
+  };
+
   return (
     <>
+      <JsonLd data={orgJsonLd} />
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-b from-brand-500 to-brand-700 text-white">
         <div

@@ -3,8 +3,10 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import MemberAvatar from '@/components/MemberAvatar';
+import JsonLd from '@/components/JsonLd';
 import { getAllMemberSlugs, getCategories, getMemberBySlug } from '@/lib/queries';
 import { localized, type Locale, type Member } from '@/types';
+import { SITE_URL } from '@/lib/site';
 
 export async function generateStaticParams() {
   const slugs = await getAllMemberSlugs();
@@ -76,8 +78,21 @@ export default async function MemberProfile({
   const position = localized(m, 'position', loc);
   const memberCats = categories.filter((c) => m.category_slugs.includes(c.slug));
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name,
+    description: desc,
+    telephone: m.phone,
+    email: m.email ?? undefined,
+    url: m.website ?? `${SITE_URL}/${loc}/members/${m.slug}`,
+    address: { '@type': 'PostalAddress', streetAddress: address, addressRegion: 'Kelantan', addressCountry: 'MY' },
+    foundingDate: m.established_year ? String(m.established_year) : undefined,
+  };
+
   return (
     <div className="container-page py-8">
+      <JsonLd data={jsonLd} />
       <Link href="/members" className="mb-6 inline-flex items-center gap-1 text-sm font-medium text-stone-500 hover:text-brand-600">
         ← {t('backToMembers')}
       </Link>

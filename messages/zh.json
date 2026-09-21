@@ -7,8 +7,14 @@
     "home": "首页",
     "members": "会员名录",
     "categories": "行业分类",
+    "committee": "理事会",
     "about": "关于本会",
     "brandShort": "丹中总商会"
+  },
+  "committee": {
+    "title": "理事会成员",
+    "subtitle": "本届理事会成员，带领本会服务会员与华社。",
+    "term": "本届任期"
   },
   "home": {
     "heroKicker": "吉兰丹中华总商会",

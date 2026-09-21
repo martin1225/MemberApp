@@ -7,8 +7,14 @@
     "home": "Home",
     "members": "Members",
     "categories": "Categories",
+    "committee": "Committee",
     "about": "About",
     "brandShort": "KCCC"
+  },
+  "committee": {
+    "title": "Committee Members",
+    "subtitle": "The office bearers of the current term, leading the Chamber in service to our members and the community.",
+    "term": "Current term"
   },
   "home": {
     "heroKicker": "Kelantan Chinese Chamber of Commerce",

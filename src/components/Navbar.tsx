@@ -13,6 +13,7 @@ export default function Navbar() {
   const links = [
     { href: '/', label: t('home') },
     { href: '/members', label: t('members') },
+    { href: '/committee', label: t('committee') },
     { href: '/about', label: t('about') },
   ] as const;
 
