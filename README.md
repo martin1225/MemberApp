@@ -1,0 +1,126 @@
+# 吉兰丹中华总商会 · 会员名录 PWA
+# Kelantan Chinese Chamber of Commerce — Member Directory PWA
+
+A bilingual (中文 / English), installable Progressive Web App that introduces
+the member businesses of the Kelantan Chinese Chamber of Commerce.
+
+- 📱 **Installable PWA** — add to home screen, works offline
+- 🌐 **Bilingual** — Chinese (default) + English, with a language switcher
+- 🔍 **Searchable directory** — filter members by name or industry category
+- 🗂️ **Member profiles** — contact details, WhatsApp / call / map links
+- ⚡ **Zero-config dev** — runs on bundled sample data until you connect Supabase
+
+## Tech stack
+
+| Layer      | Technology                                   |
+| ---------- | -------------------------------------------- |
+| Framework  | Next.js 14 (App Router) + React + TypeScript |
+| Styling    | Tailwind CSS                                 |
+| i18n       | next-intl                                    |
+| Database   | Supabase (PostgreSQL) — optional in dev      |
+| PWA        | Web manifest + hand-written service worker   |
+| Hosting    | Vercel (frontend) + Supabase (backend)       |
+
+## Quick start (local)
+
+```bash
+npm install
+npm run dev
+# open http://localhost:3000  → redirects to /zh
+```
+
+The app runs immediately using the sample data in `src/lib/sample-data.ts`.
+**No database is required to see it working.**
+
+## Connecting Supabase (real data)
+
+1. Create a free project at <https://supabase.com>.
+2. In the dashboard, open **SQL Editor → New query** and run, in order:
+   - `supabase/schema.sql` (tables, view, row-level security)
+   - `supabase/seed.sql` (the sample members — optional)
+3. Open **Project Settings → API** and copy the **Project URL** and **anon
+   public** key.
+4. Copy `.env.local.example` to `.env.local` and fill in:
+
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   ```
+
+5. Restart `npm run dev`. The app now reads from Supabase.
+
+### Editing members (no code)
+
+For now, admins add/edit members directly in the **Supabase dashboard**:
+
+- **Table Editor → members** — add a row per business (set a unique `slug`,
+  `status = active`, and `featured = true` to show on the home page).
+- **Table Editor → member_categories** — link a member to one or more
+  categories.
+- Upload logos to a public **Storage** bucket and paste the public URL into
+  the member's `logo_url`.
+
+The `members_with_categories` view combines a member with its category slugs,
+which is what the app reads. A later phase can add a custom in-app admin page.
+
+## Deploying
+
+### Frontend → Vercel
+1. Push this repo to GitHub.
+2. Import it at <https://vercel.com/new>.
+3. Add the two `NEXT_PUBLIC_SUPABASE_*` environment variables.
+4. Deploy. Vercel auto-detects Next.js.
+
+### Backend → Supabase
+Already hosted once you create the project above — no server to run.
+
+## Project structure
+
+```
+src/
+  app/[locale]/           # localized routes (zh / en)
+    page.tsx              # home
+    members/              # directory + [slug] profile
+    categories/[slug]/    # members by industry
+    about/                # about the chamber
+  components/             # Navbar, MemberCard, MembersBrowser, PWA prompts…
+  i18n/                   # next-intl routing, request, navigation
+  lib/                    # supabase client, queries, sample data
+  types/                  # shared TypeScript types
+messages/                 # zh.json / en.json UI strings
+public/
+  manifest.json           # PWA manifest
+  sw.js                   # service worker (offline caching)
+  icons/                  # app icons (replace with the official logo)
+supabase/
+  schema.sql              # database schema + RLS
+  seed.sql                # sample data
+```
+
+## Customising
+
+- **Logo / icons** — replace the files in `public/icons/` and the `丹` mark in
+  the navbar/footer with the chamber's official logo. Regenerate icons at
+  192×192, 512×512 and a maskable 512×512.
+- **Brand colours** — edit the `brand` / `gold` palette in
+  `tailwind.config.ts`.
+- **Contact details** — the chamber's own address/phone/email placeholders live
+  in `src/components/Footer.tsx` and `src/app/[locale]/about/page.tsx`.
+- **Text** — all UI strings are in `messages/zh.json` and `messages/en.json`.
+
+## Scripts
+
+```bash
+npm run dev        # start dev server
+npm run build      # production build
+npm run start      # serve the production build
+npm run lint       # eslint
+npm run typecheck  # tsc --noEmit
+```
+
+## Roadmap
+
+- [x] Phase 1 — foundation: directory, profiles, categories, i18n, PWA
+- [ ] Phase 2 — custom in-app admin (login-gated) for non-technical editors
+- [ ] Phase 3 — committee/office-bearer pages, events, news
+- [ ] Phase 4 — analytics, sitemap, custom domain

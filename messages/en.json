@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "Kelantan Chinese Chamber of Commerce · Member Directory",
+    "description": "Directory of member businesses of the Kelantan Chinese Chamber of Commerce. Discover our members across all trades and industries."
+  },
+  "nav": {
+    "home": "Home",
+    "members": "Members",
+    "categories": "Categories",
+    "about": "About",
+    "brandShort": "KCCC"
+  },
+  "home": {
+    "heroKicker": "Kelantan Chinese Chamber of Commerce",
+    "heroTitle": "Uniting business, serving the community",
+    "heroSubtitle": "Discover our member businesses across every trade and industry, working together to advance commerce in Kelantan.",
+    "searchPlaceholder": "Search members, companies or industries…",
+    "browseMembers": "Browse the directory",
+    "featuredTitle": "Featured Members",
+    "featuredSubtitle": "A selection of our member businesses",
+    "categoriesTitle": "Industries",
+    "categoriesSubtitle": "Browse members by industry",
+    "statMembers": "Member businesses",
+    "statCategories": "Industries",
+    "statYears": "Years of service",
+    "viewAll": "View all"
+  },
+  "members": {
+    "title": "Member Directory",
+    "subtitle": "Our member businesses at a glance",
+    "searchPlaceholder": "Search members or companies…",
+    "allCategories": "All industries",
+    "resultsCount": "{count} member businesses",
+    "noResults": "No members match your search.",
+    "clearFilters": "Clear filters"
+  },
+  "member": {
+    "contactPerson": "Contact person",
+    "phone": "Phone",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "website": "Website",
+    "address": "Address",
+    "established": "Established",
+    "joined": "Member since",
+    "categories": "Industries",
+    "about": "About the business",
+    "viewOnMap": "View on map",
+    "callNow": "Call now",
+    "backToMembers": "Back to directory",
+    "notFoundTitle": "Member not found",
+    "notFoundText": "This member may have been removed or the link is incorrect."
+  },
+  "category": {
+    "membersIn": "Members in “{name}”",
+    "backToCategories": "Back to industries"
+  },
+  "about": {
+    "title": "About the Chamber",
+    "intro": "The Kelantan Chinese Chamber of Commerce is one of the state's long-standing Chinese business associations, dedicated to uniting the business community, safeguarding members' interests, and promoting economic and cultural exchange.",
+    "missionTitle": "Our Mission",
+    "mission": "To unite the commercial strength of the Chinese community, serve our members, give back to society, and advance industry and trade in Kelantan.",
+    "contactTitle": "Contact Us",
+    "addressLabel": "Address",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email"
+  },
+  "footer": {
+    "tagline": "Uniting business, serving the community",
+    "quickLinks": "Quick links",
+    "contact": "Contact",
+    "rights": "All rights reserved"
+  },
+  "pwa": {
+    "installTitle": "Install the app",
+    "installText": "Add the directory to your home screen for quick, offline access.",
+    "install": "Install",
+    "dismiss": "Not now",
+    "offline": "You are offline — showing cached content."
+  },
+  "common": {
+    "language": "Language",
+    "switchToEnglish": "English",
+    "switchToChinese": "中文"
+  }
+}

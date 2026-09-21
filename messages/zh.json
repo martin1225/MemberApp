@@ -1,0 +1,86 @@
+{
+  "meta": {
+    "title": "吉兰丹中华总商会 · 会员名录",
+    "description": "吉兰丹中华总商会会员企业名录，认识本会各行各业的会员与商号。"
+  },
+  "nav": {
+    "home": "首页",
+    "members": "会员名录",
+    "categories": "行业分类",
+    "about": "关于本会",
+    "brandShort": "丹中总商会"
+  },
+  "home": {
+    "heroKicker": "吉兰丹中华总商会",
+    "heroTitle": "凝聚商界力量，服务华社工商",
+    "heroSubtitle": "认识本会各行各业的会员企业，携手推动吉兰丹的经济与商贸发展。",
+    "searchPlaceholder": "搜索会员、商号或行业……",
+    "browseMembers": "浏览会员名录",
+    "featuredTitle": "特选会员",
+    "featuredSubtitle": "本会部分会员企业",
+    "categoriesTitle": "行业分类",
+    "categoriesSubtitle": "按行业浏览会员企业",
+    "statMembers": "会员企业",
+    "statCategories": "行业分类",
+    "statYears": "服务年数",
+    "viewAll": "查看全部"
+  },
+  "members": {
+    "title": "会员名录",
+    "subtitle": "本会会员企业一览",
+    "searchPlaceholder": "搜索会员或商号……",
+    "allCategories": "全部行业",
+    "resultsCount": "共 {count} 家会员企业",
+    "noResults": "没有找到符合条件的会员。",
+    "clearFilters": "清除筛选"
+  },
+  "member": {
+    "contactPerson": "联络人",
+    "phone": "电话",
+    "whatsapp": "WhatsApp",
+    "email": "电邮",
+    "website": "网站",
+    "address": "地址",
+    "established": "成立年份",
+    "joined": "入会年份",
+    "categories": "所属行业",
+    "about": "企业简介",
+    "viewOnMap": "在地图上查看",
+    "callNow": "立即致电",
+    "backToMembers": "返回会员名录",
+    "notFoundTitle": "找不到该会员",
+    "notFoundText": "此会员可能已下架或链接有误。"
+  },
+  "category": {
+    "membersIn": "「{name}」行业会员",
+    "backToCategories": "返回行业分类"
+  },
+  "about": {
+    "title": "关于本会",
+    "intro": "吉兰丹中华总商会是本州历史悠久的华人商团之一，致力于团结工商界、维护会员权益、促进经济与文化交流。",
+    "missionTitle": "本会宗旨",
+    "mission": "凝聚华社工商力量，服务会员，回馈社会，推动吉兰丹的工商业发展。",
+    "contactTitle": "联络本会",
+    "addressLabel": "会所地址",
+    "phoneLabel": "电话",
+    "emailLabel": "电邮"
+  },
+  "footer": {
+    "tagline": "凝聚商界力量，服务华社工商",
+    "quickLinks": "快速链接",
+    "contact": "联络我们",
+    "rights": "版权所有"
+  },
+  "pwa": {
+    "installTitle": "安装应用程式",
+    "installText": "将本会名录加入主屏幕，随时离线浏览。",
+    "install": "安装",
+    "dismiss": "暂不",
+    "offline": "您目前处于离线状态，显示的是已缓存的内容。"
+  },
+  "common": {
+    "language": "语言",
+    "switchToEnglish": "English",
+    "switchToChinese": "中文"
+  }
+}
