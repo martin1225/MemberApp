@@ -53,7 +53,7 @@ export async function generateMetadata({
     appleWebApp: {
       capable: true,
       statusBarStyle: 'default',
-      title: '丹中总商会',
+      title: 'Set Kito',
     },
     icons: {
       icon: `${base}/icons/favicon-32.png`,

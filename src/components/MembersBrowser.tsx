@@ -2,8 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import MemberCard from './MemberCard';
 import { localized, type Category, type Locale, type Member } from '@/types';
+import { guessCategory, categoryForGuess } from '@/lib/smart-search';
+import { distanceKm, formatDistance, getCurrentPosition } from '@/lib/geo';
 
 export default function MembersBrowser({
   members,
@@ -19,8 +22,12 @@ export default function MembersBrowser({
   initialQuery?: string;
 }) {
   const t = useTranslations('members');
+  const ts = useTranslations('search');
+  const tn = useTranslations('nearme');
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoState, setGeoState] = useState<'idle' | 'locating' | 'on' | 'error'>('idle');
 
   // Seed from the URL (?q=&cat=) on mount — needed for static export, where the
   // server can't read searchParams (e.g. arriving from the home-page search).
@@ -32,9 +39,10 @@ export default function MembersBrowser({
     if (cat) setCategory(cat);
   }, []);
 
+  // Exact text + category filtering.
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return members.filter((m) => {
+    const list = members.filter((m) => {
       const inCat = !category || m.category_slugs.includes(category);
       if (!inCat) return false;
       if (!q) return true;
@@ -49,28 +57,84 @@ export default function MembersBrowser({
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [members, query, category]);
 
-  const hasFilters = query || category;
+    // Attach distance + optionally sort nearest-first.
+    const withDist = list.map((m) => ({
+      member: m,
+      dist:
+        origin && m.latitude != null && m.longitude != null
+          ? distanceKm(origin, { lat: m.latitude, lng: m.longitude })
+          : null,
+    }));
+    if (origin) {
+      withDist.sort((a, b) => {
+        if (a.dist == null) return 1;
+        if (b.dist == null) return -1;
+        return a.dist - b.dist;
+      });
+    }
+    return withDist;
+  }, [members, query, category, origin]);
+
+  // Offline "AI guess": suggest a category when the query hints at one that the
+  // user isn't already filtering by.
+  const guess = useMemo(() => {
+    if (!query.trim()) return null;
+    const g = guessCategory(query, locale);
+    if (!g || g.slug === category) return null;
+    return g;
+  }, [query, category, locale]);
+  const guessCat = guess ? categoryForGuess(guess, categories) : undefined;
+
+  const requestLocation = async () => {
+    setGeoState('locating');
+    try {
+      const pos = await getCurrentPosition();
+      setOrigin(pos);
+      setGeoState('on');
+    } catch {
+      setGeoState('error');
+    }
+  };
+
+  const hasFilters = query || category || origin;
 
   return (
     <div>
       {/* Controls */}
       <div className="sticky top-16 z-30 -mx-4 mb-6 bg-stone-50/95 px-4 py-4 backdrop-blur sm:mx-0 sm:rounded-2xl sm:px-4">
-        <div className="relative">
-          <svg
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
-            width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <svg
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone-400"
+              width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" strokeLinecap="round" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('searchPlaceholder')}
+              className="w-full rounded-full border border-stone-300 bg-white py-3 pl-11 pr-4 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+            />
+          </div>
+          <button
+            onClick={requestLocation}
+            aria-pressed={geoState === 'on'}
+            className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-semibold transition ${
+              geoState === 'on'
+                ? 'bg-brand-500 text-white'
+                : 'bg-white text-stone-700 ring-1 ring-stone-300 hover:ring-brand-400'
+            }`}
           >
-            <circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" strokeLinecap="round" />
-          </svg>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('searchPlaceholder')}
-            className="w-full rounded-full border border-stone-300 bg-white py-3 pl-11 pr-4 text-sm shadow-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
-          />
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" />
+            </svg>
+            <span className="hidden sm:inline">
+              {geoState === 'locating' ? t('locating') : t('nearMe')}
+            </span>
+          </button>
         </div>
 
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
@@ -95,13 +159,43 @@ export default function MembersBrowser({
             </button>
           ))}
         </div>
+
+        {geoState === 'error' && (
+          <p className="mt-2 text-xs text-brand-600">{t('locationDenied')}</p>
+        )}
       </div>
 
+      {/* AI guess suggestion */}
+      {guess && guessCat && (
+        <button
+          onClick={() => setCategory(guessCat.slug)}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-left transition hover:bg-brand-100"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg" aria-hidden>
+            {guessCat.icon}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-2 py-0.5 text-[11px] font-semibold text-white">
+              ✨ {ts('aiLabel')}
+            </span>
+            <span className="mt-1 block text-sm text-stone-700">
+              {ts('aiGuessText', { guess: `“${guess.label}”` })}
+            </span>
+          </span>
+          <span className="shrink-0 text-sm font-semibold text-brand-600">
+            {ts('aiGuessAction')} →
+          </span>
+        </button>
+      )}
+
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-sm text-stone-500">{t('resultsCount', { count: filtered.length })}</p>
+        <p className="text-sm text-stone-500">
+          {t('resultsCount', { count: filtered.length })}
+          {origin && <span className="ml-2 text-brand-600">· {t('sortedByDistance')}</span>}
+        </p>
         {hasFilters && (
           <button
-            onClick={() => { setQuery(''); setCategory(''); }}
+            onClick={() => { setQuery(''); setCategory(''); setOrigin(null); setGeoState('idle'); }}
             className="text-sm font-medium text-brand-600 hover:underline"
           >
             {t('clearFilters')}
@@ -110,13 +204,29 @@ export default function MembersBrowser({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-stone-300 bg-white py-16 text-center text-stone-500">
-          {t('noResults')}
+        <div className="rounded-2xl border border-dashed border-stone-300 bg-white py-12 text-center">
+          <p className="text-stone-500">{t('noResults')}</p>
+          <Link href="/submit" className="btn-primary mt-4 inline-flex">
+            {t('addMissing')}
+          </Link>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((m) => (
-            <MemberCard key={m.id} member={m} locale={locale} categories={categories} />
+          {filtered.map(({ member, dist }) => (
+            <MemberCard
+              key={member.id}
+              member={member}
+              locale={locale}
+              categories={categories}
+              distanceLabel={
+                dist != null
+                  ? formatDistance(dist, {
+                      m: (m) => tn('distanceM', { m }),
+                      km: (km) => tn('distanceKm', { km }),
+                    })
+                  : null
+              }
+            />
           ))}
         </div>
       )}

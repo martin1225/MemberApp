@@ -13,7 +13,6 @@ export default function Navbar() {
   const links = [
     { href: '/', label: t('home') },
     { href: '/members', label: t('members') },
-    { href: '/committee', label: t('committee') },
     { href: '/about', label: t('about') },
   ] as const;
 
@@ -24,8 +23,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/90 backdrop-blur">
       <nav className="container-page flex h-16 items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-bold text-white">
-            丹
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-sm font-extrabold tracking-tight text-white">
+            SK
           </span>
           <span className="text-sm font-bold leading-tight text-stone-900 sm:text-base">
             {t('brandShort')}
@@ -46,6 +45,12 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+          <Link
+            href="/submit"
+            className="ml-1 rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-600"
+          >
+            + {t('submit')}
+          </Link>
           <div className="ml-2">
             <LangSwitcher />
           </div>
@@ -86,6 +91,13 @@ export default function Navbar() {
                 {l.label}
               </Link>
             ))}
+            <Link
+              href="/submit"
+              onClick={() => setOpen(false)}
+              className="mt-1 rounded-lg bg-brand-500 px-3 py-2.5 text-center text-sm font-semibold text-white"
+            >
+              + {t('submit')}
+            </Link>
           </div>
         </div>
       )}

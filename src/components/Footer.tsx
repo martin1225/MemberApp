@@ -10,8 +10,8 @@ export default function Footer() {
       <div className="container-page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-lg font-bold text-white">
-              丹
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-500 text-sm font-extrabold tracking-tight text-white">
+              SK
             </span>
             <span className="text-sm font-bold text-stone-900">{t('nav.brandShort')}</span>
           </div>
@@ -23,7 +23,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-2 text-sm text-stone-600">
             <li><Link href="/" className="hover:text-brand-600">{t('nav.home')}</Link></li>
             <li><Link href="/members" className="hover:text-brand-600">{t('nav.members')}</Link></li>
-            <li><Link href="/committee" className="hover:text-brand-600">{t('nav.committee')}</Link></li>
+            <li><Link href="/submit" className="hover:text-brand-600">{t('nav.submit')}</Link></li>
             <li><Link href="/about" className="hover:text-brand-600">{t('nav.about')}</Link></li>
           </ul>
         </div>
@@ -32,8 +32,7 @@ export default function Footer() {
           <h4 className="text-sm font-semibold text-stone-900">{t('footer.contact')}</h4>
           <ul className="mt-3 space-y-2 text-sm text-stone-600">
             <li>Kota Bharu, Kelantan, Malaysia</li>
-            <li>+609-000 0000</li>
-            <li>info@kelantancocc.org</li>
+            <li>hello@setkito.app</li>
           </ul>
         </div>
       </div>

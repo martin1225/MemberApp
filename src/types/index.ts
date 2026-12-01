@@ -37,6 +37,8 @@ export interface Member {
   established_year: number | null;
   joined_year: number | null;
   tier_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
   category_slugs: string[];
 }
 

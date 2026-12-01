@@ -22,7 +22,7 @@ export const sampleCategories: Category[] = [
   { id: 'cat-services', slug: 'professional-services', name_zh: '专业服务', name_en: 'Professional Services', icon: '💼' },
 ];
 
-export const sampleMembers: Member[] = [
+const baseMembers: Omit<Member, 'latitude' | 'longitude'>[] = [
   {
     id: 'm-001',
     slug: 'jin-long-restaurant',
@@ -232,3 +232,21 @@ export const sampleMembers: Member[] = [
     category_slugs: ['professional-services'],
   },
 ];
+
+// Approximate coordinates (Kota Bharu area; Gua Musang for the plantation).
+const sampleCoords: Record<string, { lat: number; lng: number }> = {
+  'm-001': { lat: 6.1258, lng: 102.2401 },
+  'm-002': { lat: 6.1105, lng: 102.236 },
+  'm-003': { lat: 6.127, lng: 102.2385 },
+  'm-004': { lat: 6.098, lng: 102.25 },
+  'm-005': { lat: 6.1289, lng: 102.237 },
+  'm-006': { lat: 6.1301, lng: 102.2412 },
+  'm-007': { lat: 4.8826, lng: 101.969 },
+  'm-008': { lat: 6.1215, lng: 102.244 },
+};
+
+export const sampleMembers: Member[] = baseMembers.map((m) => ({
+  ...m,
+  latitude: sampleCoords[m.id]?.lat ?? null,
+  longitude: sampleCoords[m.id]?.lng ?? null,
+}));

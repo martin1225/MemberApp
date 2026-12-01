@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getCategories(),
   ]);
 
-  const staticPaths = ['', '/members', '/about', '/committee'];
+  const staticPaths = ['', '/members', '/submit', '/about'];
   const memberPaths = slugs.map((s) => `/members/${s}`);
   const categoryPaths = categories.map((c) => `/categories/${c.slug}`);
   const allPaths = [...staticPaths, ...memberPaths, ...categoryPaths];

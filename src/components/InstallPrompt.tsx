@@ -50,8 +50,8 @@ export default function InstallPrompt() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:left-auto sm:right-4 sm:max-w-sm">
       <div className="flex items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-lg">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-lg font-bold text-white">
-          丹
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-sm font-extrabold tracking-tight text-white">
+          SK
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-stone-900">{t('installTitle')}</p>

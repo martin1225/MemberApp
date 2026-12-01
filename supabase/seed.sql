@@ -58,3 +58,13 @@ insert into member_categories (member_id, category_id) values
   ('m-007','cat-agriculture'),
   ('m-008','cat-services')
 on conflict (member_id, category_id) do nothing;
+
+-- Coordinates (Kota Bharu area; Gua Musang for the plantation).
+update members set latitude = 6.1258, longitude = 102.2401 where id = 'm-001';
+update members set latitude = 6.1105, longitude = 102.2360 where id = 'm-002';
+update members set latitude = 6.1270, longitude = 102.2385 where id = 'm-003';
+update members set latitude = 6.0980, longitude = 102.2500 where id = 'm-004';
+update members set latitude = 6.1289, longitude = 102.2370 where id = 'm-005';
+update members set latitude = 6.1301, longitude = 102.2412 where id = 'm-006';
+update members set latitude = 4.8826, longitude = 101.9690 where id = 'm-007';
+update members set latitude = 6.1215, longitude = 102.2440 where id = 'm-008';

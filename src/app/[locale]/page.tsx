@@ -7,8 +7,6 @@ import { getCategories, getFeaturedMembers, getMembers } from '@/lib/queries';
 import { localized, type Locale } from '@/types';
 import { ORG_NAME_EN, ORG_NAME_ZH, SITE_URL } from '@/lib/site';
 
-const FOUNDED_YEAR = 1949;
-
 export default async function HomePage({
   params: { locale },
 }: {
@@ -27,7 +25,7 @@ export default async function HomePage({
   const stats = [
     { value: `${allMembers.length}+`, label: t('statMembers') },
     { value: `${categories.length}`, label: t('statCategories') },
-    { value: `${new Date().getFullYear() - FOUNDED_YEAR}`, label: t('statYears') },
+    { value: 'Kelantan', label: t('statYears') },
   ];
 
   const orgJsonLd = {
@@ -66,7 +64,19 @@ export default async function HomePage({
           </p>
           <HomeHeroSearch />
 
-          <dl className="mx-auto mt-12 grid max-w-lg grid-cols-3 gap-4">
+          <div className="mt-4">
+            <Link
+              href="/members"
+              className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/25"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" /><circle cx="12" cy="10" r="3" />
+              </svg>
+              {t('nearMeCta')}
+            </Link>
+          </div>
+
+          <dl className="mx-auto mt-10 grid max-w-lg grid-cols-3 gap-4">
             {stats.map((s) => (
               <div key={s.label} className="rounded-2xl bg-white/10 px-3 py-4 backdrop-blur">
                 <dt className="text-2xl font-bold sm:text-3xl">{s.value}</dt>
@@ -118,6 +128,20 @@ export default async function HomePage({
           {featured.map((m) => (
             <MemberCard key={m.id} member={m} locale={loc} categories={categories} />
           ))}
+        </div>
+
+        {/* Add-a-business CTA */}
+        <div className="mt-12 flex flex-col items-center gap-4 rounded-3xl bg-gradient-to-br from-brand-500 to-brand-700 px-6 py-10 text-center text-white sm:flex-row sm:justify-between sm:text-left">
+          <div>
+            <h3 className="text-xl font-bold">{t('addCtaTitle')}</h3>
+            <p className="mt-1 max-w-xl text-sm text-brand-50">{t('addCtaText')}</p>
+          </div>
+          <Link
+            href="/submit"
+            className="shrink-0 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+          >
+            + {t('addCtaButton')}
+          </Link>
         </div>
       </section>
     </>

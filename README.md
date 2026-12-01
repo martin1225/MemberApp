@@ -1,13 +1,19 @@
-# 吉兰丹中华总商会 · 会员名录 PWA
-# Kelantan Chinese Chamber of Commerce — Member Directory PWA
+# Set Kito — Kelantan Business Directory PWA
+# Set Kito · 吉兰丹商家指南
 
-A bilingual (中文 / English), installable Progressive Web App that introduces
-the member businesses of the Kelantan Chinese Chamber of Commerce.
+A bilingual (中文 / English), installable Progressive Web App that helps people
+discover local businesses across Kelantan — search, find nearby shops, and let
+the community add missing ones.
 
 - 📱 **Installable PWA** — add to home screen, works offline
 - 🌐 **Bilingual** — Chinese (default) + English, with a language switcher
-- 🔍 **Searchable directory** — filter members by name or industry category
-- 🗂️ **Member profiles** — contact details, WhatsApp / call / map links
+- 🔍 **Smart search** — exact matching on name/description/contact, plus an
+  offline **AI guess** that infers the likely category (e.g. “hammer” →
+  Hardware shop) from an English/Chinese/Malay synonym lexicon — no API key
+- 📍 **Near me** — browser geolocation sorts businesses by distance
+- 🗂️ **Business profiles** — contact details, WhatsApp / call / map links
+- ➕ **Add a business** — community submissions with photo + GPS location,
+  pending admin approval (stored in Supabase; local demo without it)
 - ⚡ **Zero-config dev** — runs on bundled sample data until you connect Supabase
 
 ## Tech stack
@@ -17,9 +23,9 @@ the member businesses of the Kelantan Chinese Chamber of Commerce.
 | Framework  | Next.js 14 (App Router) + React + TypeScript |
 | Styling    | Tailwind CSS                                 |
 | i18n       | next-intl                                    |
-| Database   | Supabase (PostgreSQL) — optional in dev      |
-| PWA        | Web manifest + hand-written service worker   |
-| Hosting    | Vercel (frontend) + Supabase (backend)       |
+| Database   | Supabase (PostgreSQL + Storage) — optional   |
+| PWA        | Web manifest + service worker                |
+| Hosting    | GitHub Pages (static export) via GitHub Actions |
 
 ## Quick start (local)
 

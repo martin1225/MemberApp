@@ -44,6 +44,8 @@ create table if not exists members (
   established_year int,
   joined_year      int,
   tier_id          text references membership_tiers(id) on delete set null,
+  latitude         double precision,
+  longitude        double precision,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -115,6 +117,58 @@ create policy "public read member_categories" on member_categories
 -- Views run with the privileges of their owner; expose it to the API roles.
 grant select on members_with_categories to anon, authenticated;
 
--- --- Storage bucket for member logos (optional) ----------------------------
--- Create a public bucket named "member-logos" in Dashboard -> Storage, then
--- store logo_url as the public URL of the uploaded file.
+-- ===========================================================================
+-- Community submissions ("Add a business")
+-- Anyone may submit a new business; it stays 'pending' until an admin approves
+-- it in the Supabase dashboard. Approved rows automatically appear in the app.
+-- ===========================================================================
+
+create table if not exists business_submissions (
+  id               uuid primary key default gen_random_uuid(),
+  status           text not null default 'pending'
+                     check (status in ('pending','approved','rejected')),
+  company_name_zh  text not null default '',
+  company_name_en  text not null default '',
+  category_slugs   text[] not null default '{}',
+  contact_person   text not null default '',
+  phone            text not null default '',
+  whatsapp         text,
+  email            text,
+  website          text,
+  address          text not null default '',
+  description      text not null default '',
+  latitude         double precision,
+  longitude        double precision,
+  photo_url        text,
+  submitter_email  text,
+  created_at       timestamptz not null default now()
+);
+
+alter table business_submissions enable row level security;
+
+-- Anyone (anon) may INSERT a submission, but only as 'pending'. They cannot
+-- read, update or delete submissions — admins do that from the dashboard
+-- (service role bypasses RLS).
+drop policy if exists "anyone can submit" on business_submissions;
+create policy "anyone can submit" on business_submissions
+  for insert to anon, authenticated with check (status = 'pending');
+
+-- The public may READ only approved submissions (so approved businesses show).
+drop policy if exists "public read approved submissions" on business_submissions;
+create policy "public read approved submissions" on business_submissions
+  for select using (status = 'approved');
+
+-- --- Storage buckets --------------------------------------------------------
+-- Create two PUBLIC buckets in Dashboard -> Storage:
+--   "member-logos"  — logos/photos for curated members (store the public URL
+--                     in members.logo_url / cover_photo_url).
+--   "submissions"   — photos uploaded with community submissions.
+-- Add a Storage policy on "submissions" allowing INSERT for the anon role so
+-- visitors can upload a photo with their submission, e.g.:
+--   create policy "anon upload submission photos" on storage.objects
+--     for insert to anon with check (bucket_id = 'submissions');
+--
+-- Approving a submission: in the Table editor open business_submissions, review
+-- the row, then set status = 'approved' (or 'rejected'). Approved businesses
+-- appear in the app automatically.
+
