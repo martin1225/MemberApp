@@ -13,7 +13,8 @@ export default function PWARegister() {
       return;
     }
     const onLoad = () => {
-      navigator.serviceWorker.register('/sw.js').catch(() => {
+      const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+      navigator.serviceWorker.register(`${base}/sw.js`).catch(() => {
         /* registration failures are non-fatal */
       });
     };

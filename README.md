@@ -65,14 +65,33 @@ which is what the app reads. A later phase can add a custom in-app admin page.
 
 ## Deploying
 
-### Frontend → Vercel
-1. Push this repo to GitHub.
-2. Import it at <https://vercel.com/new>.
-3. Add the two `NEXT_PUBLIC_SUPABASE_*` environment variables.
-4. Deploy. Vercel auto-detects Next.js.
+### Live on GitHub Pages (automatic)
+
+The app is configured as a **static export** and deploys to GitHub Pages via
+GitHub Actions — no servers, no accounts, no manual steps.
+
+- Workflow: `.github/workflows/deploy.yml`
+- Every push to the default branch builds and publishes automatically
+  (and enables Pages on the first run).
+- Live URL: **https://martin1225.github.io/MemberApp/**
+
+The build runs with `NEXT_PUBLIC_BASE_PATH` and `NEXT_PUBLIC_SITE_URL` set from
+the repo's Pages settings, so the site works under the `/MemberApp/` subpath.
+
+To host at a root domain instead (e.g. a custom domain), set
+`NEXT_PUBLIC_BASE_PATH=""` and point `NEXT_PUBLIC_SITE_URL` at the domain.
+
+### Alternative: Vercel (adds live SSR + Supabase)
+
+Static export works great for a public directory, but if you later want
+server-side rendering or to connect Supabase at runtime, you can import the
+repo at <https://vercel.com/new> and add the `NEXT_PUBLIC_SUPABASE_*` variables.
+(Remove `output: 'export'` from `next.config.mjs` for full SSR on Vercel.)
 
 ### Backend → Supabase
-Already hosted once you create the project above — no server to run.
+Optional — the app ships with sample data. Create a project, run
+`supabase/schema.sql` + `seed.sql`, and add the env vars to switch to live data.
+
 
 ## Project structure
 

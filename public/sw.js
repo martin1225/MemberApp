@@ -6,12 +6,16 @@
  * You can later swap this for Serwist/Workbox if you want richer caching.
  */
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const STATIC_CACHE = `kccc-static-${VERSION}`;
 const PAGE_CACHE = `kccc-pages-${VERSION}`;
-const OFFLINE_URL = '/offline.html';
 
-const PRECACHE_URLS = ['/offline.html', '/manifest.json'];
+// The SW is served at <base>/sw.js, so its scope gives us the base path
+// (e.g. "/MemberApp" on GitHub Pages, or "" at the root).
+const BASE = self.location.pathname.replace(/\/sw\.js$/, '');
+const OFFLINE_URL = `${BASE}/offline.html`;
+
+const PRECACHE_URLS = [OFFLINE_URL, `${BASE}/manifest.json`];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -66,8 +70,8 @@ self.addEventListener('fetch', (event) => {
 
   // Static assets: stale-while-revalidate.
   if (
-    url.pathname.startsWith('/_next/static') ||
-    url.pathname.startsWith('/icons') ||
+    url.pathname.startsWith(`${BASE}/_next/static`) ||
+    url.pathname.startsWith(`${BASE}/icons`) ||
     /\.(?:css|js|woff2?|png|jpg|jpeg|svg|webp|ico)$/.test(url.pathname)
   ) {
     event.respondWith(

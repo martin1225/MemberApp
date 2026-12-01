@@ -21,18 +21,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'meta' });
   const shortName = t('title').split('·')[0].trim();
+  const base = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+  // Trailing slash so relative canonical/alternate URLs keep the base path.
+  const metadataBase = new URL(SITE_URL.endsWith('/') ? SITE_URL : `${SITE_URL}/`);
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase,
     title: {
       default: t('title'),
       template: `%s · ${shortName}`,
     },
     description: t('description'),
-    manifest: '/manifest.json',
+    manifest: `${base}/manifest.json`,
     applicationName: t('title'),
     alternates: {
-      canonical: `/${locale}`,
-      languages: { zh: '/zh', en: '/en' },
+      canonical: `${locale}`,
+      languages: { zh: 'zh', en: 'en' },
     },
     openGraph: {
       type: 'website',
@@ -40,7 +43,7 @@ export async function generateMetadata({
       title: t('title'),
       description: t('description'),
       locale: locale === 'zh' ? 'zh_CN' : 'en_US',
-      images: ['/icons/icon-512.png'],
+      images: ['icons/icon-512.png'],
     },
     twitter: {
       card: 'summary',
@@ -53,8 +56,8 @@ export async function generateMetadata({
       title: '丹中总商会',
     },
     icons: {
-      icon: '/icons/favicon-32.png',
-      apple: '/icons/apple-touch-icon.png',
+      icon: `${base}/icons/favicon-32.png`,
+      apple: `${base}/icons/apple-touch-icon.png`,
     },
   };
 }

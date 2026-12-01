@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import MemberCard from './MemberCard';
 import { localized, type Category, type Locale, type Member } from '@/types';
@@ -21,6 +21,16 @@ export default function MembersBrowser({
   const t = useTranslations('members');
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
+
+  // Seed from the URL (?q=&cat=) on mount — needed for static export, where the
+  // server can't read searchParams (e.g. arriving from the home-page search).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    const cat = params.get('cat');
+    if (q) setQuery(q);
+    if (cat) setCategory(cat);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
