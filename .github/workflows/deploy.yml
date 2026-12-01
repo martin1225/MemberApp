@@ -29,13 +29,11 @@ jobs:
           node-version: 20
           cache: npm
 
-      # Enables Pages automatically on first run and exposes base_path/base_url
-      # (e.g. /MemberApp and https://<user>.github.io/MemberApp).
+      # Reads the Pages config (base_path/base_url). Pages must be enabled in
+      # repo Settings with Source = "GitHub Actions".
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - name: Install dependencies
         run: npm ci
