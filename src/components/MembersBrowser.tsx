@@ -39,12 +39,21 @@ export default function MembersBrowser({
     if (cat) setCategory(cat);
   }, []);
 
-  // Exact text + category filtering.
-  const filtered = useMemo(() => {
+  // Offline "AI guess": infer a likely category from the query.
+  const guess = useMemo(() => {
+    if (!query.trim()) return null;
+    return guessCategory(query, locale);
+  }, [query, locale]);
+  const guessCat = guess ? categoryForGuess(guess, categories) : undefined;
+
+  // Build the result list. Exact text + category matches come first; but if the
+  // query has no exact matches, fall back to the AI-guessed category so the user
+  // still sees related businesses (e.g. "hammer" -> Hardware shops) instead of an
+  // empty list.
+  const { results, mode } = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = members.filter((m) => {
-      const inCat = !category || m.category_slugs.includes(category);
-      if (!inCat) return false;
+    const inCategory = (m: Member) => !category || m.category_slugs.includes(category);
+    const matchesText = (m: Member) => {
       if (!q) return true;
       const haystack = [
         m.company_name_zh,
@@ -56,7 +65,24 @@ export default function MembersBrowser({
         .join(' ')
         .toLowerCase();
       return haystack.includes(q);
-    });
+    };
+
+    const exact = members.filter((m) => inCategory(m) && matchesText(m));
+
+    let list = exact;
+    let resultMode: 'exact' | 'related' | 'all' = q ? 'exact' : 'all';
+
+    // No literal matches but we inferred a category → show that category's
+    // businesses (still respecting an explicitly chosen category filter).
+    if (q && exact.length === 0 && guessCat) {
+      const related = members.filter(
+        (m) => inCategory(m) && m.category_slugs.includes(guessCat.slug),
+      );
+      if (related.length > 0) {
+        list = related;
+        resultMode = 'related';
+      }
+    }
 
     // Attach distance + optionally sort nearest-first.
     const withDist = list.map((m) => ({
@@ -73,18 +99,10 @@ export default function MembersBrowser({
         return a.dist - b.dist;
       });
     }
-    return withDist;
-  }, [members, query, category, origin]);
+    return { results: withDist, mode: resultMode };
+  }, [members, query, category, origin, guessCat]);
 
-  // Offline "AI guess": suggest a category when the query hints at one that the
-  // user isn't already filtering by.
-  const guess = useMemo(() => {
-    if (!query.trim()) return null;
-    const g = guessCategory(query, locale);
-    if (!g || g.slug === category) return null;
-    return g;
-  }, [query, category, locale]);
-  const guessCat = guess ? categoryForGuess(guess, categories) : undefined;
+  const filtered = results;
 
   const requestLocation = async () => {
     setGeoState('locating');
@@ -165,10 +183,27 @@ export default function MembersBrowser({
         )}
       </div>
 
-      {/* AI guess suggestion */}
-      {guess && guessCat && (
+      {/* AI guess — informational when we auto-fell back to related results */}
+      {guess && guessCat && mode === 'related' && (
+        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg" aria-hidden>
+            {guessCat.icon}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 rounded-full bg-brand-500 px-2 py-0.5 text-[11px] font-semibold text-white">
+              ✨ {ts('aiLabel')}
+            </span>
+            <span className="mt-1 block text-sm text-stone-700">
+              {ts('relatedText', { query: query.trim(), guess: guess.label })}
+            </span>
+          </span>
+        </div>
+      )}
+
+      {/* AI guess — offer to broaden when there ARE exact matches in another trade */}
+      {guess && guessCat && mode === 'exact' && guessCat.slug !== category && (
         <button
-          onClick={() => setCategory(guessCat.slug)}
+          onClick={() => { setQuery(''); setCategory(guessCat.slug); }}
           className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3 text-left transition hover:bg-brand-100"
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-lg" aria-hidden>

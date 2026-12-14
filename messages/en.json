@@ -49,6 +49,7 @@
     "aiLabel": "AI guess",
     "aiGuessText": "You might be looking for {guess}",
     "aiGuessAction": "Show related businesses",
+    "relatedText": "No exact match for “{query}” — showing related {guess} businesses",
     "exactMatches": "Exact matches"
   },
   "nearme": {

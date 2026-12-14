@@ -49,6 +49,7 @@
     "aiLabel": "AI 猜测",
     "aiGuessText": "你可能在找 {guess}",
     "aiGuessAction": "查看相关商家",
+    "relatedText": "没有「{query}」的精确匹配 —— 为你推荐{guess}相关商家",
     "exactMatches": "精确匹配"
   },
   "nearme": {
