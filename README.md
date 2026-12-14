@@ -40,34 +40,31 @@ The app runs immediately using the sample data in `src/lib/sample-data.ts`.
 
 ## Connecting Supabase (real data)
 
-1. Create a free project at <https://supabase.com>.
-2. In the dashboard, open **SQL Editor → New query** and run, in order:
-   - `supabase/schema.sql` (tables, view, row-level security)
-   - `supabase/seed.sql` (the sample members — optional)
-3. Open **Project Settings → API** and copy the **Project URL** and **anon
-   public** key.
-4. Copy `.env.local.example` to `.env.local` and fill in:
+> **Status: connected.** The live site runs on a Supabase project (`BizNearMe`).
+> All objects are **`sk_`-prefixed** (e.g. `sk_members`, `sk_categories`,
+> `sk_business_submissions`, view `sk_members_with_categories`) so they coexist
+> with anything else in that project. The full applied script is
+> `supabase/setup.sql`. The deploy workflow injects the project URL + publishable
+> anon key at build time.
 
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-   ```
+To wire a **different** project: run `supabase/setup.sql` in its SQL Editor, then
+set `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` (in
+`.env.local` for dev, and in `.github/workflows/deploy.yml` for the deploy).
 
-5. Restart `npm run dev`. The app now reads from Supabase.
+### Admin: adding & approving businesses (no code)
 
-### Editing members (no code)
+- **Approve a community submission** — Table Editor → `sk_business_submissions`,
+  open the pending row, set **`status` = `approved`** (or `rejected`). Approved
+  businesses appear in the directory automatically on the next deploy/build.
+- **Add/edit a business directly** — Table Editor → `sk_members` (set a unique
+  `slug`, `status = active`, `featured = true` to feature it), then link
+  categories in `sk_member_categories`.
+- **Photos** — uploaded submission photos land in the public `sk-submissions`
+  storage bucket; curated logos go in `sk-member-logos` (paste the URL into
+  `logo_url`).
 
-For now, admins add/edit members directly in the **Supabase dashboard**:
-
-- **Table Editor → members** — add a row per business (set a unique `slug`,
-  `status = active`, and `featured = true` to show on the home page).
-- **Table Editor → member_categories** — link a member to one or more
-  categories.
-- Upload logos to a public **Storage** bucket and paste the public URL into
-  the member's `logo_url`.
-
-The `members_with_categories` view combines a member with its category slugs,
-which is what the app reads. A later phase can add a custom in-app admin page.
+The `sk_members_with_categories` view combines a business with its category
+slugs, which is what the app reads.
 
 ## Deploying
 

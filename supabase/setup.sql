@@ -1,18 +1,23 @@
+-- =============================================================================
+-- Set Kito — one-paste Supabase setup (already applied to the BizNearMe project).
+-- All objects are sk_-prefixed to coexist with other schemas. Safe to re-run.
+-- =============================================================================
+
 -- ===========================================================================
--- Set Kito — one-paste Supabase setup (schema + security + storage + sample data)
--- Dashboard -> SQL Editor -> New query -> paste all -> Run. Safe to re-run.
+-- Kelantan Chinese Chamber of Commerce — database schema
+-- Run this in the Supabase SQL Editor (Dashboard -> SQL Editor -> New query).
 -- ===========================================================================
 
 -- --- Tables ----------------------------------------------------------------
 
-create table if not exists membership_tiers (
+create table if not exists sk_membership_tiers (
   id          text primary key,
   name_zh     text not null,
   name_en     text not null,
   rank        int  not null default 100
 );
 
-create table if not exists categories (
+create table if not exists sk_categories (
   id          text primary key,
   slug        text unique not null,
   name_zh     text not null,
@@ -20,7 +25,7 @@ create table if not exists categories (
   icon        text not null default '📁'
 );
 
-create table if not exists members (
+create table if not exists sk_members (
   id               text primary key default gen_random_uuid()::text,
   slug             text unique not null,
   status           text not null default 'active' check (status in ('active','inactive')),
@@ -43,22 +48,22 @@ create table if not exists members (
   description_en   text not null default '',
   established_year int,
   joined_year      int,
-  tier_id          text references membership_tiers(id) on delete set null,
+  tier_id          text references sk_membership_tiers(id) on delete set null,
   latitude         double precision,
   longitude        double precision,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
 
--- Many-to-many: a member can belong to several categories.
-create table if not exists member_categories (
-  member_id    text references members(id) on delete cascade,
-  category_id  text references categories(id) on delete cascade,
+-- Many-to-many: a member can belong to several sk_categories.
+create table if not exists sk_member_categories (
+  member_id    text references sk_members(id) on delete cascade,
+  category_id  text references sk_categories(id) on delete cascade,
   primary key (member_id, category_id)
 );
 
-create index if not exists idx_members_status on members(status);
-create index if not exists idx_member_categories_member on member_categories(member_id);
+create index if not exists idx_members_status on sk_members(status);
+create index if not exists idx_member_categories_member on sk_member_categories(member_id);
 
 -- Keep updated_at fresh on writes.
 create or replace function set_updated_at() returns trigger as $$
@@ -68,24 +73,24 @@ begin
 end;
 $$ language plpgsql;
 
-drop trigger if exists trg_members_updated_at on members;
-create trigger trg_members_updated_at before update on members
+drop trigger if exists trg_members_updated_at on sk_members;
+create trigger trg_members_updated_at before update on sk_members
   for each row execute function set_updated_at();
 
 -- --- View consumed by the app ----------------------------------------------
 -- Flattens the join table into a `category_slugs text[]` column so the
--- frontend can read a member and its categories in a single query.
+-- frontend can read a member and its sk_categories in a single query.
 
-create or replace view members_with_categories as
+create or replace view sk_members_with_categories as
 select
   m.*,
   coalesce(
     array_agg(c.slug) filter (where c.slug is not null),
     '{}'
   ) as category_slugs
-from members m
-left join member_categories mc on mc.member_id = m.id
-left join categories c on c.id = mc.category_id
+from sk_members m
+left join sk_member_categories mc on mc.member_id = m.id
+left join sk_categories c on c.id = mc.category_id
 group by m.id;
 
 -- --- Row Level Security -----------------------------------------------------
@@ -93,29 +98,29 @@ group by m.id;
 -- dashboard / service role only (which bypasses RLS), so we add no write
 -- policies for the anon/public role.
 
-alter table members            enable row level security;
-alter table categories         enable row level security;
-alter table membership_tiers   enable row level security;
-alter table member_categories  enable row level security;
+alter table sk_members            enable row level security;
+alter table sk_categories         enable row level security;
+alter table sk_membership_tiers   enable row level security;
+alter table sk_member_categories  enable row level security;
 
-drop policy if exists "public read active members" on members;
-create policy "public read active members" on members
+drop policy if exists "public read active sk_members" on sk_members;
+create policy "public read active sk_members" on sk_members
   for select using (status = 'active');
 
-drop policy if exists "public read categories" on categories;
-create policy "public read categories" on categories
+drop policy if exists "public read sk_categories" on sk_categories;
+create policy "public read sk_categories" on sk_categories
   for select using (true);
 
-drop policy if exists "public read tiers" on membership_tiers;
-create policy "public read tiers" on membership_tiers
+drop policy if exists "public read tiers" on sk_membership_tiers;
+create policy "public read tiers" on sk_membership_tiers
   for select using (true);
 
-drop policy if exists "public read member_categories" on member_categories;
-create policy "public read member_categories" on member_categories
+drop policy if exists "public read sk_member_categories" on sk_member_categories;
+create policy "public read sk_member_categories" on sk_member_categories
   for select using (true);
 
 -- Views run with the privileges of their owner; expose it to the API roles.
-grant select on members_with_categories to anon, authenticated;
+grant select on sk_members_with_categories to anon, authenticated;
 
 -- ===========================================================================
 -- Community submissions ("Add a business")
@@ -123,7 +128,7 @@ grant select on members_with_categories to anon, authenticated;
 -- it in the Supabase dashboard. Approved rows automatically appear in the app.
 -- ===========================================================================
 
-create table if not exists business_submissions (
+create table if not exists sk_business_submissions (
   id               uuid primary key default gen_random_uuid(),
   status           text not null default 'pending'
                      check (status in ('pending','approved','rejected')),
@@ -144,53 +149,36 @@ create table if not exists business_submissions (
   created_at       timestamptz not null default now()
 );
 
-alter table business_submissions enable row level security;
+alter table sk_business_submissions enable row level security;
 
 -- Anyone (anon) may INSERT a submission, but only as 'pending'. They cannot
 -- read, update or delete submissions — admins do that from the dashboard
 -- (service role bypasses RLS).
-drop policy if exists "anyone can submit" on business_submissions;
-create policy "anyone can submit" on business_submissions
+drop policy if exists "anyone can submit" on sk_business_submissions;
+create policy "anyone can submit" on sk_business_submissions
   for insert to anon, authenticated with check (status = 'pending');
 
 -- The public may READ only approved submissions (so approved businesses show).
-drop policy if exists "public read approved submissions" on business_submissions;
-create policy "public read approved submissions" on business_submissions
+drop policy if exists "public read approved submissions" on sk_business_submissions;
+create policy "public read approved submissions" on sk_business_submissions
   for select using (status = 'approved');
 
--- --- Storage buckets --------------------------------------------------------
--- Create two PUBLIC buckets in Dashboard -> Storage:
---   "member-logos"  — logos/photos for curated members (store the public URL
---                     in members.logo_url / cover_photo_url).
---   "submissions"   — photos uploaded with community submissions.
--- Add a Storage policy on "submissions" allowing INSERT for the anon role so
--- visitors can upload a photo with their submission, e.g.:
---   create policy "anon upload submission photos" on storage.objects
---     for insert to anon with check (bucket_id = 'submissions');
---
--- Approving a submission: in the Table editor open business_submissions, review
--- the row, then set status = 'approved' (or 'rejected'). Approved businesses
--- appear in the app automatically.
-
 
 -- ===========================================================================
--- Storage buckets for photos (submissions + curated logos)
--- Creating buckets via SQL means no manual clicking in the Storage UI.
+-- Storage buckets for photos (community submissions + curated logos)
 -- ===========================================================================
 insert into storage.buckets (id, name, public) values
-  ('submissions', 'submissions', true),
-  ('member-logos', 'member-logos', true)
+  ('sk-submissions', 'sk-submissions', true),
+  ('sk-member-logos', 'sk-member-logos', true)
 on conflict (id) do nothing;
 
--- Visitors may upload a photo with their submission; anyone may read photos.
-drop policy if exists "anon upload submission photos" on storage.objects;
-create policy "anon upload submission photos" on storage.objects
-  for insert to anon, authenticated with check (bucket_id = 'submissions');
+drop policy if exists "sk anon upload submission photos" on storage.objects;
+create policy "sk anon upload submission photos" on storage.objects
+  for insert to anon, authenticated with check (bucket_id = 'sk-submissions');
 
-drop policy if exists "public read bucket photos" on storage.objects;
-create policy "public read bucket photos" on storage.objects
-  for select using (bucket_id in ('submissions', 'member-logos'));
-
+drop policy if exists "sk public read bucket photos" on storage.objects;
+create policy "sk public read bucket photos" on storage.objects
+  for select using (bucket_id in ('sk-submissions', 'sk-member-logos'));
 
 -- ===========================================================================
 -- Sample data for the Kelantan Chinese Chamber of Commerce directory.
@@ -198,13 +186,13 @@ create policy "public read bucket photos" on storage.objects
 -- Safe to re-run: uses upserts (on conflict do update / do nothing).
 -- ===========================================================================
 
-insert into membership_tiers (id, name_zh, name_en, rank) values
+insert into sk_membership_tiers (id, name_zh, name_en, rank) values
   ('tier-exec',     '理事',     'Committee',       1),
   ('tier-ordinary', '普通会员', 'Ordinary Member', 2)
 on conflict (id) do update set
   name_zh = excluded.name_zh, name_en = excluded.name_en, rank = excluded.rank;
 
-insert into categories (id, slug, name_zh, name_en, icon) values
+insert into sk_categories (id, slug, name_zh, name_en, icon) values
   ('cat-fnb',          'food-beverage',         '餐饮美食', 'Food & Beverage',       '🍜'),
   ('cat-retail',       'retail',                '零售商贸', 'Retail & Trading',      '🛍️'),
   ('cat-construction', 'construction',          '建筑工程', 'Construction',          '🏗️'),
@@ -217,7 +205,7 @@ on conflict (id) do update set
   slug = excluded.slug, name_zh = excluded.name_zh,
   name_en = excluded.name_en, icon = excluded.icon;
 
-insert into members (
+insert into sk_members (
   id, slug, status, featured, company_name_zh, company_name_en, contact_person,
   position_zh, position_en, phone, whatsapp, email, website,
   address_zh, address_en, google_maps_url, description_zh, description_en,
@@ -242,7 +230,7 @@ on conflict (id) do update set
   established_year = excluded.established_year, joined_year = excluded.joined_year,
   tier_id = excluded.tier_id;
 
-insert into member_categories (member_id, category_id) values
+insert into sk_member_categories (member_id, category_id) values
   ('m-001','cat-fnb'),
   ('m-002','cat-hardware'), ('m-002','cat-retail'),
   ('m-003','cat-jewellery'), ('m-003','cat-retail'),
@@ -254,11 +242,11 @@ insert into member_categories (member_id, category_id) values
 on conflict (member_id, category_id) do nothing;
 
 -- Coordinates (Kota Bharu area; Gua Musang for the plantation).
-update members set latitude = 6.1258, longitude = 102.2401 where id = 'm-001';
-update members set latitude = 6.1105, longitude = 102.2360 where id = 'm-002';
-update members set latitude = 6.1270, longitude = 102.2385 where id = 'm-003';
-update members set latitude = 6.0980, longitude = 102.2500 where id = 'm-004';
-update members set latitude = 6.1289, longitude = 102.2370 where id = 'm-005';
-update members set latitude = 6.1301, longitude = 102.2412 where id = 'm-006';
-update members set latitude = 4.8826, longitude = 101.9690 where id = 'm-007';
-update members set latitude = 6.1215, longitude = 102.2440 where id = 'm-008';
+update sk_members set latitude = 6.1258, longitude = 102.2401 where id = 'm-001';
+update sk_members set latitude = 6.1105, longitude = 102.2360 where id = 'm-002';
+update sk_members set latitude = 6.1270, longitude = 102.2385 where id = 'm-003';
+update sk_members set latitude = 6.0980, longitude = 102.2500 where id = 'm-004';
+update sk_members set latitude = 6.1289, longitude = 102.2370 where id = 'm-005';
+update sk_members set latitude = 6.1301, longitude = 102.2412 where id = 'm-006';
+update sk_members set latitude = 4.8826, longitude = 101.9690 where id = 'm-007';
+update sk_members set latitude = 6.1215, longitude = 102.2440 where id = 'm-008';

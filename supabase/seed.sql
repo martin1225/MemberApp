@@ -4,13 +4,13 @@
 -- Safe to re-run: uses upserts (on conflict do update / do nothing).
 -- ===========================================================================
 
-insert into membership_tiers (id, name_zh, name_en, rank) values
+insert into sk_membership_tiers (id, name_zh, name_en, rank) values
   ('tier-exec',     '理事',     'Committee',       1),
   ('tier-ordinary', '普通会员', 'Ordinary Member', 2)
 on conflict (id) do update set
   name_zh = excluded.name_zh, name_en = excluded.name_en, rank = excluded.rank;
 
-insert into categories (id, slug, name_zh, name_en, icon) values
+insert into sk_categories (id, slug, name_zh, name_en, icon) values
   ('cat-fnb',          'food-beverage',         '餐饮美食', 'Food & Beverage',       '🍜'),
   ('cat-retail',       'retail',                '零售商贸', 'Retail & Trading',      '🛍️'),
   ('cat-construction', 'construction',          '建筑工程', 'Construction',          '🏗️'),
@@ -23,7 +23,7 @@ on conflict (id) do update set
   slug = excluded.slug, name_zh = excluded.name_zh,
   name_en = excluded.name_en, icon = excluded.icon;
 
-insert into members (
+insert into sk_members (
   id, slug, status, featured, company_name_zh, company_name_en, contact_person,
   position_zh, position_en, phone, whatsapp, email, website,
   address_zh, address_en, google_maps_url, description_zh, description_en,
@@ -48,7 +48,7 @@ on conflict (id) do update set
   established_year = excluded.established_year, joined_year = excluded.joined_year,
   tier_id = excluded.tier_id;
 
-insert into member_categories (member_id, category_id) values
+insert into sk_member_categories (member_id, category_id) values
   ('m-001','cat-fnb'),
   ('m-002','cat-hardware'), ('m-002','cat-retail'),
   ('m-003','cat-jewellery'), ('m-003','cat-retail'),
@@ -60,11 +60,11 @@ insert into member_categories (member_id, category_id) values
 on conflict (member_id, category_id) do nothing;
 
 -- Coordinates (Kota Bharu area; Gua Musang for the plantation).
-update members set latitude = 6.1258, longitude = 102.2401 where id = 'm-001';
-update members set latitude = 6.1105, longitude = 102.2360 where id = 'm-002';
-update members set latitude = 6.1270, longitude = 102.2385 where id = 'm-003';
-update members set latitude = 6.0980, longitude = 102.2500 where id = 'm-004';
-update members set latitude = 6.1289, longitude = 102.2370 where id = 'm-005';
-update members set latitude = 6.1301, longitude = 102.2412 where id = 'm-006';
-update members set latitude = 4.8826, longitude = 101.9690 where id = 'm-007';
-update members set latitude = 6.1215, longitude = 102.2440 where id = 'm-008';
+update sk_members set latitude = 6.1258, longitude = 102.2401 where id = 'm-001';
+update sk_members set latitude = 6.1105, longitude = 102.2360 where id = 'm-002';
+update sk_members set latitude = 6.1270, longitude = 102.2385 where id = 'm-003';
+update sk_members set latitude = 6.0980, longitude = 102.2500 where id = 'm-004';
+update sk_members set latitude = 6.1289, longitude = 102.2370 where id = 'm-005';
+update sk_members set latitude = 6.1301, longitude = 102.2412 where id = 'm-006';
+update sk_members set latitude = 4.8826, longitude = 101.9690 where id = 'm-007';
+update sk_members set latitude = 6.1215, longitude = 102.2440 where id = 'm-008';
