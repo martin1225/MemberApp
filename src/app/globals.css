@@ -4,6 +4,9 @@
 
 :root {
   --font-sans: 'Segoe UI', system-ui, sans-serif;
+  /* The app is designed light-only; pin the color scheme so browsers don't
+     render form controls with dark-mode defaults (white text on white). */
+  color-scheme: light;
 }
 
 html {
@@ -12,6 +15,17 @@ html {
 
 body {
   @apply bg-stone-50 text-stone-800 antialiased;
+}
+
+/* Keep input text/placeholder legible regardless of OS dark mode. */
+input,
+textarea,
+select {
+  @apply text-stone-900;
+}
+::placeholder {
+  @apply text-stone-400;
+  opacity: 1;
 }
 
 /* Thin, tasteful scrollbar */
