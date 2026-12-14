@@ -42,6 +42,9 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
+          # Supabase anon key is publishable by design (protected by RLS).
+          NEXT_PUBLIC_SUPABASE_URL: https://xhbvkabxwaovrwpfqnal.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhoYnZrYWJ4d2FvdnJ3cGZxbmFsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5ODg2NDYsImV4cCI6MjEwMzU2NDY0Nn0.QtjglxDz5yljxqu7sTryAliYXKG5ysiAb3hZbmyUKDY
         run: |
           npm run build
           node scripts/finalize-pages.mjs

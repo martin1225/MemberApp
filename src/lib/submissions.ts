@@ -40,13 +40,13 @@ export async function submitBusiness(
       if (photo) {
         const path = `pending/${Date.now()}-${sanitize(photo.name)}`;
         const { error: upErr } = await supabase.storage
-          .from('submissions')
+          .from('sk-submissions')
           .upload(path, photo, { upsert: false });
         if (upErr) throw upErr;
-        photo_url = supabase.storage.from('submissions').getPublicUrl(path)
+        photo_url = supabase.storage.from('sk-submissions').getPublicUrl(path)
           .data.publicUrl;
       }
-      const { error } = await supabase.from('business_submissions').insert({
+      const { error } = await supabase.from('sk_business_submissions').insert({
         ...input,
         photo_url,
         status: 'pending',

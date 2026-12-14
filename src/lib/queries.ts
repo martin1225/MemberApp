@@ -13,7 +13,7 @@ import type { Category, Member, MembershipTier } from '@/types';
 export async function getCategories(): Promise<Category[]> {
   if (!supabase) return sampleCategories;
   const { data, error } = await supabase
-    .from('categories')
+    .from('sk_categories')
     .select('*')
     .order('name_en', { ascending: true });
   if (error || !data) return sampleCategories;
@@ -22,7 +22,7 @@ export async function getCategories(): Promise<Category[]> {
 
 export async function getTiers(): Promise<MembershipTier[]> {
   if (!supabase) return sampleTiers;
-  const { data, error } = await supabase.from('membership_tiers').select('*');
+  const { data, error } = await supabase.from('sk_membership_tiers').select('*');
   if (error || !data) return sampleTiers;
   return data as MembershipTier[];
 }
@@ -31,12 +31,12 @@ export async function getMembers(): Promise<Member[]> {
   if (!supabase) return sampleMembers.filter((m) => m.status === 'active');
   const [members, approved] = await Promise.all([
     supabase
-      .from('members_with_categories') // view that includes category_slugs
+      .from('sk_members_with_categories') // view that includes category_slugs
       .select('*')
       .eq('status', 'active')
       .order('company_name_en', { ascending: true }),
     // Community submissions approved by an admin appear alongside members.
-    supabase.from('business_submissions').select('*').eq('status', 'approved'),
+    supabase.from('sk_business_submissions').select('*').eq('status', 'approved'),
   ]);
   if (members.error || !members.data) {
     return sampleMembers.filter((m) => m.status === 'active');
@@ -94,7 +94,7 @@ export async function getMemberBySlug(slug: string): Promise<Member | null> {
     return sampleMembers.find((m) => m.slug === slug) ?? null;
   }
   const { data, error } = await supabase
-    .from('members_with_categories')
+    .from('sk_members_with_categories')
     .select('*')
     .eq('slug', slug)
     .single();
